@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matemática de la Música — Escalas, Notas y Acordes</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --bg-elevated: #111827;
+      --surface: #151d2e;
+      --surface-hover: #1c263b;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-soft: #64748b;
+
+      --primary: #6366f1;
+      --primary-light: #818cf8;
+      --primary-glow: rgba(99, 102, 241, 0.25);
+
+      --tonic: #f59e0b;
+      --tonic-soft: rgba(245, 158, 11, 0.18);
+      --tonic-border: rgba(245, 158, 11, 0.55);
+
+      --active: #10b981;
+      --active-soft: rgba(16, 185, 129, 0.18);
+      --active-border: rgba(16, 185, 129, 0.55);
+
+      --playing: #38bdf8;
+      --playing-glow: rgba(56, 189, 248, 0.55);
+
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+      --dock-height: 215px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-image:
+        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(99, 102, 241, 0.14), transparent 60%),
+        radial-gradient(ellipse 60% 45% at 85% 0%, rgba(16, 185, 129, 0.08), transparent 55%);
+      padding-bottom: calc(var(--dock-height) + 28px);
+    }
+
+    /* ---------- Top Navigation ---------- */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 15, 25, 0.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary), #38bdf8);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #fff;
+      box-shadow: 0 4px 18px var(--primary-glow);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-elevated);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .nav-tab.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 12px var(--primary-glow);
+    }
+
+    /* ---------- Global 12-Note Bar ---------- */
+    .note-bar-wrap {
+      border-top: 1px solid var(--border);
+      background: rgba(17, 24, 39, 0.72);
+    }
+
+    .note-bar {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .note-bar-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .note-selector {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .note-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .note-pill.sharp {
+      background: #0f1522;
+      color: #cbd5e1;
+    }
+
+    .note-pill:hover {
+      border-color: var(--primary-light);
+      transform: translateY(-1px);
+    }
+
+    .note-pill.selected {
+      background: var(--tonic);
+      border-color: var(--tonic);
+      color: #0b0f19;
+      font-weight: 700;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.4);
+    }
+
+    .ref-readout {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--tonic);
+      background: var(--tonic-soft);
+      border: 1px solid var(--tonic-border);
+      padding: 5px 12px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    /* ---------- Main Container & Views ---------- */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .page-view {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .page-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-header {
+      margin-bottom: 20px;
+    }
+
+    .page-header h1 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 6px;
+    }
+
+    .page-header p {
+      color: var(--text-muted);
+      font-size: 14.5px;
+      max-width: 780px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .grid-asymmetric {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 960px) {
+      .grid-2, .grid-asymmetric {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.24);
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .formula-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      text-align: center;
+    }
+
+    .formula-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .formula-row { grid-template-columns: 1fr; }
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .stat-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stat-value.accent { color: var(--active); }
+    .stat-value.tonic { color: var(--tonic); }
+
+    /* ---------- Buttons & Chips ---------- */
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--primary-light);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #4f46e5;
+      border-color: #4f46e5;
+    }
+
+    .btn-success {
+      background: var(--active);
+      border-color: var(--active);
+      color: #052e16;
+      font-weight: 700;
+    }
+
+    .btn-success:hover {
+      background: #34d399;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .chip.active {
+      background: var(--active-soft);
+      border-color: var(--active-border);
+      color: #6ee7b7;
+    }
+
+    .slider-wrap {
+      margin: 14px 0;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* ---------- Scale Steps & Note Cards ---------- */
+    .step-pattern {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 12px 0 16px;
+    }
+
+    .step-badge {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: rgba(99, 102, 241, 0.18);
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      color: #c7d2fe;
+    }
+
+    .step-badge.semi {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .note-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .note-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .note-card:hover {
+      border-color: var(--primary-light);
+      transform: translateY(-2px);
+    }
+
+    .note-card.is-tonic {
+      border-color: var(--tonic-border);
+      background: var(--tonic-soft);
+    }
+
+    .note-card.is-playing {
+      border-color: var(--playing);
+      box-shadow: 0 0 14px var(--playing-glow);
+    }
+
+    .note-card .nc-deg {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .note-card .nc-name {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 2px 0;
+    }
+
+    .note-card .nc-freq {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* ---------- SVG Charts & Z12 Circle ---------- */
+    .chart-box {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .z12-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mod-equation {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: #e2e8f0;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 14px;
+      width: 100%;
+      text-align: center;
+    }
+
+    /* ---------- Fixed Bottom Keyboard Dock ---------- */
+    .keyboard-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      height: var(--dock-height);
+      background: rgba(11, 15, 25, 0.96);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border-strong);
+      box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: stretch;
+    }
+
+    .dock-controls {
+      width: 280px;
+      min-width: 250px;
+      padding: 12px 16px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-elevated);
+    }
+
+    .ctrl-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ctrl-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .ctrl-select {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .ctrl-select:focus {
+      border-color: var(--primary-light);
+    }
+
+    .mini-pills {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .mini-pills.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .mini-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 0;
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.14s ease;
+    }
+
+    .mini-pill:hover {
+      color: var(--text);
+      border-color: var(--primary-light);
+    }
+
+    .mini-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* ---------- Piano Keyboard ---------- */
+    .keyboard-stage {
+      flex: 1;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .piano {
+      position: relative;
+      display: flex;
+      height: 178px;
+      user-select: none;
+      min-width: 780px;
+    }
+
+    .key-white {
+      position: relative;
+      flex: 1;
+      min-width: 52px;
+      height: 100%;
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      border: 1px solid #94a3b8;
+      border-radius: 0 0 8px 8px;
+      margin-right: 2px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 8px;
+      color: #0f172a;
+      transition: background 0.1s ease, transform 0.08s ease;
+    }
+
+    .key-white:hover {
+      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+    }
+
+    .key-white.is-active {
+      background: linear-gradient(180deg, #d1fae5 0%, #6ee7b7 100%);
+      border-color: #059669;
+    }
+
+    .key-white.is-tonic {
+      background: linear-gradient(180deg, #fef3c7 0%, #fbbf24 100%);
+      border-color: #d97706;
+    }
+
+    .key-white.is-playing {
+      background: linear-gradient(180deg, #bae6fd 0%, #38bdf8 100%) !important;
+      transform: translateY(2px);
+    }
+
+    .key-black {
+      position: absolute;
+      top: 0;
+      width: 34px;
+      height: 108px;
+      background: linear-gradient(180deg, #1e293b 0%, #090d16 100%);
+      border: 1px solid #334155;
+      border-radius: 0 0 6px 6px;
+      z-index: 3;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 6px;
+      color: #e2e8f0;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+      transition: background 0.1s ease, transform 0.08s ease;
+    }
+
+    .key-black:hover {
+      background: linear-gradient(180deg, #334155 0%, #0f172a 100%);
+    }
+
+    .key-black.is-active {
+      background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+      border-color: #34d399;
+      color: #fff;
+    }
+
+    .key-black.is-tonic {
+      background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+      border-color: #fcd34d;
+      color: #fff;
+    }
+
+    .key-black.is-playing {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%) !important;
+      transform: translateY(2px);
+    }
+
+    .key-note {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .key-black .key-note {
+      font-size: 9.5px;
+    }
+
+    .key-hz {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      opacity: 0.78;
+      margin-top: 2px;
+    }
+
+    .key-black .key-hz {
+      font-size: 8px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    @media (max-width: 820px) {
+      :root { --dock-height: 290px; }
+      .keyboard-dock {
+        flex-direction: column;
+      }
+      .dock-controls {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        flex-direction: row;
+        flex-wrap: wrap;
+        padding: 8px 12px;
+      }
+      .ctrl-group { flex: 1; min-width: 140px; }
+      .keyboard-stage { justify-content: flex-start; padding: 8px 12px; }
+      .piano { height: 150px; }
+      .key-black { height: 90px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION & GLOBAL 12-NOTE SELECTOR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">♪</div>
+        <div>
+          <div class="brand-title">Matemática de la Música</div>
+          <div class="brand-sub">Frecuencias, Escalas y Aritmética Modular $\mathbb{Z}_{12}$</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Vistas principales">
+        <button class="nav-tab active" data-page="page-notas">1. Notas y Frecuencias</button>
+        <button class="nav-tab" data-page="page-escalas">2. Escalas</button>
+        <button class="nav-tab" data-page="page-acordes">3. Acordes y $\mathbb{Z}_{12}$</button>
+      </nav>
+    </div>
+
+    <div class="note-bar-wrap">
+      <div class="note-bar">
+        <span class="note-bar-label">Nota base (12):</span>
+        <div class="note-selector" id="globalNoteSelector"></div>
+        <div class="ref-readout" id="globalRefReadout">Do4 · 261.63 Hz</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="container">
+
+    <!-- ==================== PÁGINA 1: NOTAS Y FRECUENCIAS ==================== -->
+    <section id="page-notas" class="page-view active">
+      <div class="page-header">
+        <h1>Notas y Frecuencias</h1>
+        <p>
+          En el temperamento igual de 12 tonos, cada semitono multiplica la frecuencia por el factor constante $2^{1/12} \approx 1.05946$.
+          La relación entre semitonos $n$ y frecuencia $f$ es exponencial, y su inversa es logarítmica.
+        </p>
+      </div>
+
+      <div class="grid-asymmetric">
+        <div class="card">
+          <div class="card-title">
+            <span>Modelo exponencial y logarítmico</span>
+          </div>
+
+          <div class="formula-row">
+            <div class="formula-box" id="formulaExp"></div>
+            <div class="formula-box" id="formulaLog"></div>
+          </div>
+
+          <div class="card-title" style="margin-top: 14px;">
+            <span>Intervalos desde <strong id="intervalBaseName" style="color: var(--tonic);">Do4</strong></span>
+          </div>
+
+          <div class="chip-grid" id="intervalButtons"></div>
+
+          <div class="slider-wrap">
+            <div class="slider-header">
+              <span>Desplazamiento en semitonos ($n$)</span>
+              <strong id="semitoneReadout" style="font-family: var(--font-mono); color: var(--primary-light);">n = 7 (Quinta justa)</strong>
+            </div>
+            <input type="range" id="semitoneSlider" min="0" max="12" step="1" value="7" />
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-primary" id="btnPlayIntervalSeq">▶ Escuchar consecutivo</button>
+            <button class="btn btn-success" id="btnPlayIntervalHarm">♫ Escuchar simultáneo</button>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-label">Nota base ($n=0$)</div>
+              <div class="stat-value tonic" id="statBaseFreq">261.63 Hz</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Nota destino ($f(n)$)</div>
+              <div class="stat-value accent" id="statTargetFreq">392.00 Hz</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Razón $f(n)/f_{\text{base}}$</div>
+              <div class="stat-value" id="statRatio">1.4983</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Curva exponencial $f(n) = f_{\text{base}} \cdot 2^{n/12}$</span>
+            <span style="font-family: var(--font-mono); font-size: 11.5px;" id="chartOctaveLabel">Octava 4</span>
+          </div>
+          <div class="chart-box">
+            <svg id="freqChart" viewBox="0 0 500 280" width="100%" height="260" aria-label="Gráfica exponencial de frecuencias"></svg>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="dot" style="background: var(--tonic);"></span>Nota base ($n=0$)</span>
+            <span class="legend-item"><span class="dot" style="background: var(--active);"></span>Nota del intervalo ($n$)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PÁGINA 2: ESCALAS ==================== -->
+    <section id="page-escalas" class="page-view">
+      <div class="page-header">
+        <h1>Construcción de Escalas</h1>
+        <p>
+          Una escala musical se define mediante un patrón ordenado de saltos en tonos ($T = 2$ semitonos) y semitonos ($S = 1$ semitono) aplicado a partir de la nota base elegida.
+        </p>
+      </div>
+
+      <div class="grid-asymmetric">
+        <div class="card">
+          <div class="card-title">
+            <span>Selector de escala</span>
+          </div>
+          <div class="chip-grid" id="scaleButtons"></div>
+
+          <div style="margin-top: 18px;">
+            <div class="card-title" style="margin-bottom: 6px;">
+              <span>Patrón de intervalos (<span id="scaleTitleDisplay" style="color: var(--text);">Escala Mayor</span>)</span>
+            </div>
+            <div class="step-pattern" id="scaleStepPattern"></div>
+          </div>
+
+          <div class="formula-box" id="scaleFormulaBox"></div>
+
+          <div class="btn-group">
+            <button class="btn btn-primary" id="btnPlayScaleAsc">▶ Reproducir ascendente</button>
+            <button class="btn" id="btnPlayScaleDesc">◀ Reproducir descendente</button>
+            <button class="btn btn-danger" id="btnStopScale">■ Detener</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Notas de la escala y frecuencias ($\text{Hz}$)</span>
+          </div>
+          <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 10px;">
+            Haz clic en cualquier grado para escucharlo individualmente.
+          </p>
+          <div class="note-cards" id="scaleNoteCards"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PÁGINA 3: ACORDES Y Z12 ==================== -->
+    <section id="page-acordes" class="page-view">
+      <div class="page-header">
+        <h1>Acordes y Aritmética Modular ($\mathbb{Z}_{12}$)</h1>
+        <p>
+          Al identificar las 12 clases de altura con el conjunto $\mathbb{Z}_{12} = \{0, 1, \dots, 11\}$, los acordes se expresan como conjuntos de desplazamientos módulo $12$ y el ciclo de quintas emerge al sumar $+7 \pmod{12}$, pues $\gcd(7, 12) = 1$.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>Acordes en $\mathbb{Z}_{12}$</span>
+          </div>
+
+          <div class="chip-grid" id="chordButtons"></div>
+
+          <div class="formula-box" style="margin-top: 14px;" id="chordFormulaBox"></div>
+
+          <div class="btn-group" style="margin-bottom: 14px;">
+            <button class="btn btn-primary" id="btnPlayChordHarm">♫ Tocar acorde</button>
+            <button class="btn btn-success" id="btnPlayChordArp">▶ Arpegiar</button>
+          </div>
+
+          <div class="note-cards" id="chordNoteCards"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Ciclo de Quintas: $+7 \pmod{12}$</span>
+            <span style="font-family: var(--font-mono); font-size: 11.5px; color: var(--active);">$\gcd(7,12)=1$</span>
+          </div>
+
+          <div class="z12-wrap">
+            <svg id="z12Circle" viewBox="0 0 340 340" width="300" height="300" aria-label="Círculo modular Z12 y ciclo de quintas"></svg>
+
+            <div class="mod-equation" id="fifthsEquation">
+              Selecciona «Ejecutar ciclo de quintas» para recorrer las 12 clases de $\mathbb{Z}_{12}$.
+            </div>
+
+            <div class="btn-group">
+              <button class="btn btn-primary" id="btnRunFifths">↻ Ejecutar ciclo de quintas</button>
+              <button class="btn btn-danger" id="btnStopFifths">■ Detener</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== PERMANENT FIXED BOTTOM KEYBOARD DOCK ==================== -->
+  <aside class="keyboard-dock" aria-label="Controles de audio y teclado musical">
+    <div class="dock-controls">
+      <div class="ctrl-group">
+        <label class="ctrl-label" for="instrumentSelect">
+          <span>Instrumento (5)</span>
+        </label>
+        <select id="instrumentSelect" class="ctrl-select">
+          <option value="default">Default (Sinusoidal)</option>
+          <option value="piano" selected>Piano</option>
+          <option value="violin">Violín</option>
+          <option value="guitarra">Guitarra</option>
+          <option value="flauta">Flauta</option>
+        </select>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label">
+          <span>Octava (1 a 7)</span>
+          <span id="octaveBadge" style="color: var(--primary-light); font-family: var(--font-mono);">Oct. 4</span>
+        </div>
+        <div class="mini-pills" id="octavePills"></div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label">
+          <span>Tiempo de sonido</span>
+          <span id="durationBadge" style="color: var(--active); font-family: var(--font-mono);">0.75 s</span>
+        </div>
+        <div class="mini-pills cols-3" id="durationPills">
+          <button class="mini-pill" data-dur="0.35">Corto</button>
+          <button class="mini-pill active" data-dur="0.75">Medio</button>
+          <button class="mini-pill" data-dur="1.40">Largo</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="keyboard-stage">
+      <div class="piano" id="pianoKeyboard"></div>
+    </div>
+  </aside>
+
+  <script>
+    /* ============================================================
+       1. CONSTANTES MUSICALES Y MATEMÁTICAS
+       ============================================================ */
+    const NOTES = ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
+    const IS_SHARP = [false, true, false, true, false, false, true, false, true, false, true, false];
+
+    const INTERVALS = [
+      { n: 0,  name: 'Unísono',       ratioText: '1 : 1' },
+      { n: 1,  name: '2ª menor',      ratioText: '16 : 15' },
+      { n: 2,  name: '2ª mayor',      ratioText: '9 : 8' },
+      { n: 3,  name: '3ª menor',      ratioText: '6 : 5' },
+      { n: 4,  name: '3ª mayor',      ratioText: '5 : 4' },
+      { n: 5,  name: 'Cuarta justa',  ratioText: '4 : 3' },
+      { n: 6,  name: 'Tritono',       ratioText: '√2 : 1' },
+      { n: 7,  name: 'Quinta justa',  ratioText: '3 : 2' },
+      { n: 8,  name: '6ª menor',      ratioText: '8 : 5' },
+      { n: 9,  name: '6ª mayor',      ratioText: '5 : 3' },
+      { n: 10, name: '7ª menor',      ratioText: '16 : 9' },
+      { n: 11, name: '7ª mayor',      ratioText: '15 : 8' },
+      { n: 12, name: 'Octava',        ratioText: '2 : 1' }
+    ];
+
+    const SCALES = [
+      { id: 'mayor',      name: 'Mayor (Jónica)',    offsets: [0, 2, 4, 5, 7, 9, 11, 12], steps: ['T', 'T', 'S', 'T', 'T', 'T', 'S'] },
+      { id: 'menor',      name: 'Menor Natural',     offsets: [0, 2, 3, 5, 7, 8, 10, 12], steps: ['T', 'S', 'T', 'T', 'S', 'T', 'T'] },
+      { id: 'armonica',   name: 'Menor Armónica',    offsets: [0, 2, 3, 5, 7, 8, 11, 12], steps: ['T', 'S', 'T', 'T', 'S', 'T½', 'S'] },
+      { id: 'pent_maj',   name: 'Pentatónica Mayor', offsets: [0, 2, 4, 7, 9, 12],        steps: ['T', 'T', 'T½', 'T', 'T½'] },
+      { id: 'pent_min',   name: 'Pentatónica Menor', offsets: [0, 3, 5, 7, 10, 12],       steps: ['T½', 'T', 'T', 'T½', 'T'] },
+      { id: 'blues',      name: 'Blues',             offsets: [0, 3, 5, 6, 7, 10, 12],    steps: ['T½', 'T', 'S', 'S', 'T½', 'T'] },
+      { id: 'dorica',     name: 'Dórica',            offsets: [0, 2, 3, 5, 7, 9, 10, 12], steps: ['T', 'S', 'T', 'T', 'T', 'S', 'T'] },
+      { id: 'frigia',     name: 'Frigia',            offsets: [0, 1, 3, 5, 7, 8, 10, 12], steps: ['S', 'T', 'T', 'T', 'S', 'T', 'T'] },
+      { id: 'lidia',      name: 'Lidia',             offsets: [0, 2, 4, 6, 7, 9, 11, 12], steps: ['T', 'T', 'T', 'S', 'T', 'T', 'S'] },
+      { id: 'mixolidia',  name: 'Mixolidia',         offsets: [0, 2, 4, 5, 7, 9, 10, 12], steps: ['T', 'T', 'S', 'T', 'T', 'S', 'T'] }
+    ];
+
+    const CHORDS = [
+      { id: 'maj',  name: 'Mayor',          offsets: [0, 4, 7] },
+      { id: 'min',  name: 'Menor',          offsets: [0, 3, 7] },
+      { id: 'dim',  name: 'Disminuido',     offsets: [0, 3, 6] },
+      { id: 'aug',  name: 'Aumentado',      offsets: [0, 4, 8] },
+      { id: 'sus2', name: 'Sus2',           offsets: [0, 2, 7] },
+      { id: 'sus4', name: 'Sus4',           offsets: [0, 5, 7] },
+      { id: 'maj7', name: 'Mayor 7ª',       offsets: [0, 4, 7, 11] },
+      { id: 'dom7', name: 'Dominante 7ª',   offsets: [0, 4, 7, 10] },
+      { id: 'min7', name: 'Menor 7ª',       offsets: [0, 3, 7, 10] }
+    ];
+
+    /* ============================================================
+       2. ESTADO GLOBAL DE LA APLICACIÓN
+       ============================================================ */
+    const state = {
+      page: 'page-notas',
+      rootPitchClass: 0,   // 0 = Do .. 11 = Si
+      octave: 4,           // 1 .. 7
+      instrument: 'piano', // default | piano | violin | guitarra | flauta
+      duration: 0.75,      // segundos
+      intervalN: 7,        // 0 .. 12
+      scaleId: 'mayor',
+      chordId: 'maj',
+      fifthsStep: -1,      // -1 = inactivo, 0..11 = paso actual
+      timers: []
+    };
+
+    /* MIDI helper: C4 = 60, A4 = 69 (440 Hz) */
+    function toMidi(pitchClass, octave) {
+      return (octave + 1) * 12 + pitchClass;
+    }
+
+    function midiToFreq(midi) {
+      return 440 * Math.pow(2, (midi - 69) / 12);
+    }
+
+    function midiToName(midi) {
+      const pc = ((midi % 12) + 12) % 12;
+      const oct = Math.floor(midi / 12) - 1;
+      return `${NOTES[pc]}${oct}`;
+    }
+
+    function formatHz(freq) {
+      return freq >= 1000 ? `${freq.toFixed(1)} Hz` : `${freq.toFixed(2)} Hz`;
+    }
+
+    /* ============================================================
+       3. MOTOR DE AUDIO (WEB AUDIO API - 5 INSTRUMENTOS)
+       ============================================================ */
+    let audioCtx = null;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playFrequency(freq, duration = state.duration, instrument = state.instrument, startDelay = 0) {
+      const ctx = ensureAudio();
+      const now = ctx.currentTime + startDelay;
+      const dur = Math.max(0.12, duration);
+
+      const master = ctx.createGain();
+      master.connect(ctx.destination);
+
+      if (instrument === 'default') {
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.linearRampToValueAtTime(0.28, now + 0.02);
+        master.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(master);
+        osc.start(now);
+        osc.stop(now + dur + 0.03);
+      } else if (instrument === 'piano') {
+        const harmonics = [
+          { mult: 1, gain: 0.55, type: 'triangle' },
+          { mult: 2, gain: 0.22, type: 'sine' },
+          { mult: 3, gain: 0.10, type: 'sine' },
+          { mult: 4, gain: 0.05, type: 'sine' }
+        ];
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(Math.min(freq * 6, 9000), now);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(freq * 1.8, 350), now + dur);
+        filter.connect(master);
+
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.linearRampToValueAtTime(0.32, now + 0.01);
+        master.gain.exponentialRampToValueAtTime(0.08, now + dur * 0.45);
+        master.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        harmonics.forEach(h => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = h.type;
+          osc.frequency.setValueAtTime(freq * h.mult, now);
+          g.gain.setValueAtTime(h.gain, now);
+          osc.connect(g);
+          g.connect(filter);
+          osc.start(now);
+          osc.stop(now + dur + 0.04);
+        });
+      } else if (instrument === 'violin') {
+        const osc = ctx.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, now);
+
+        const vibrato = ctx.createOscillator();
+        const vibGain = ctx.createGain();
+        vibrato.frequency.setValueAtTime(5.5, now);
+        vibGain.gain.setValueAtTime(freq * 0.006, now);
+        vibrato.connect(vibGain);
+        vibGain.connect(osc.frequency);
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(Math.min(freq * 2.4, 4800), now);
+        filter.Q.setValueAtTime(1.1, now);
+
+        const attack = Math.min(0.18, dur * 0.35);
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.linearRampToValueAtTime(0.24, now + attack);
+        master.gain.setValueAtTime(0.21, now + Math.max(attack, dur - 0.08));
+        master.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        osc.connect(filter);
+        filter.connect(master);
+        osc.start(now);
+        vibrato.start(now);
+        osc.stop(now + dur + 0.04);
+        vibrato.stop(now + dur + 0.04);
+      } else if (instrument === 'guitarra') {
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        osc1.type = 'sawtooth';
+        osc2.type = 'triangle';
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        const g2 = ctx.createGain();
+        g2.gain.setValueAtTime(0.18, now);
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(Math.min(freq * 7, 7500), now);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(freq * 1.4, 240), now + dur * 0.8);
+
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.linearRampToValueAtTime(0.30, now + 0.006);
+        master.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        osc1.connect(filter);
+        osc2.connect(g2);
+        g2.connect(filter);
+        filter.connect(master);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + dur + 0.04);
+        osc2.stop(now + dur + 0.04);
+      } else if (instrument === 'flauta') {
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        osc1.type = 'sine';
+        osc2.type = 'sine';
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        const g2 = ctx.createGain();
+        g2.gain.setValueAtTime(0.14, now);
+
+        const vibrato = ctx.createOscillator();
+        const vibGain = ctx.createGain();
+        vibrato.frequency.setValueAtTime(4.8, now);
+        vibGain.gain.setValueAtTime(freq * 0.004, now);
+        vibrato.connect(vibGain);
+        vibGain.connect(osc1.frequency);
+
+        const attack = Math.min(0.10, dur * 0.25);
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.linearRampToValueAtTime(0.26, now + attack);
+        master.gain.setValueAtTime(0.22, now + Math.max(attack, dur - 0.08));
+        master.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        osc1.connect(master);
+        osc2.connect(g2);
+        g2.connect(master);
+
+        osc1.start(now);
+        osc2.start(now);
+        vibrato.start(now);
+        osc1.stop(now + dur + 0.04);
+        osc2.stop(now + dur + 0.04);
+        vibrato.stop(now + dur + 0.04);
+      }
+    }
+
+    function clearScheduled() {
+      state.timers.forEach(id => clearTimeout(id));
+      state.timers = [];
+      document.querySelectorAll('.is-playing').forEach(el => el.classList.remove('is-playing'));
+    }
+
+    function flashKey(midi, durationMs) {
+      const key = document.querySelector(`.piano [data-midi="${midi}"]`);
+      if (!key) return;
+      key.classList.add('is-playing');
+      const id = setTimeout(() => key.classList.remove('is-playing'), Math.max(150, durationMs));
+      state.timers.push(id);
+    }
+
+    /* ============================================================
+       4. RENDERIZADO DE KATEX
+       ============================================================ */
+    function renderMath(el, tex, displayMode = true) {
+      if (window.katex) {
+        window.katex.render(tex, el, { displayMode, throwOnError: false });
+      } else {
+        el.textContent = tex;
+      }
+    }
+
+    function renderInlineMathAll() {
+      if (window.renderMathInElement) {
+        window.renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    /* ============================================================
+       5. TECLADO PERMANENTE INFERIOR (2 OCTAVAS DESDE OCTAVA ACTUAL)
+       ============================================================ */
+    function getActiveMidiSet() {
+      const rootMidi = toMidi(state.rootPitchClass, state.octave);
+      const set = new Set([rootMidi]);
+
+      if (state.page === 'page-notas') {
+        set.add(rootMidi + state.intervalN);
+      } else if (state.page === 'page-escalas') {
+        const scale = SCALES.find(s => s.id === state.scaleId);
+        if (scale) scale.offsets.forEach(o => set.add(rootMidi + o));
+      } else if (state.page === 'page-acordes') {
+        const chord = CHORDS.find(c => c.id === state.chordId);
+        if (chord) chord.offsets.forEach(o => set.add(rootMidi + o));
+      }
+      return { rootMidi, activeSet: set };
+    }
+
+    function renderKeyboard() {
+      const piano = document.getElementById('pianoKeyboard');
+      piano.innerHTML = '';
+
+      // 25 teclas: desde Do de state.octave hasta Do de state.octave + 2 (si octava 7, 13 teclas hasta Do8)
+      const startMidi = toMidi(0, state.octave);
+      const totalKeys = state.octave === 7 ? 13 : 25;
+      const { rootMidi, activeSet } = getActiveMidiSet();
+
+      // Primero crear teclas blancas y registrar su índice para posicionar las negras
+      const whiteKeys = [];
+      for (let i = 0; i < totalKeys; i++) {
+        const midi = startMidi + i;
+        const pc = midi % 12;
+        if (!IS_SHARP[pc]) {
+          const freq = midiToFreq(midi);
+          const btn = document.createElement('div');
+          btn.className = 'key-white';
+          btn.dataset.midi = midi;
+          if (midi === rootMidi) btn.classList.add('is-tonic');
+          else if (activeSet.has(midi)) btn.classList.add('is-active');
+
+          btn.innerHTML = `
+            <span class="key-note">${midiToName(midi)}</span>
+            <span class="key-hz">${freq >= 1000 ? freq.toFixed(0) : freq.toFixed(1)}</span>
+          `;
+          btn.addEventListener('click', () => {
+            playFrequency(freq);
+            flashKey(midi, state.duration * 1000);
+          });
+          piano.appendChild(btn);
+          whiteKeys.push({ midi, index: whiteKeys.length });
+        }
+      }
+
+      // Calcular ancho proporcional para posicionar las teclas negras exactamente entre blancas
+      const whiteCount = whiteKeys.length;
+      const whiteStepPct = 100 / whiteCount;
+
+      let whiteIdx = 0;
+      for (let i = 0; i < totalKeys; i++) {
+        const midi = startMidi + i;
+        const pc = midi % 12;
+        if (!IS_SHARP[pc]) {
+          whiteIdx++;
+        } else {
+          const freq = midiToFreq(midi);
+          const btn = document.createElement('div');
+          btn.className = 'key-black';
+          btn.dataset.midi = midi;
+          btn.style.left = `calc(${whiteIdx * whiteStepPct}% - 18px)`;
+          if (midi === rootMidi) btn.classList.add('is-tonic');
+          else if (activeSet.has(midi)) btn.classList.add('is-active');
+
+          btn.innerHTML = `
+            <span class="key-note">${NOTES[pc]}</span>
+            <span class="key-hz">${freq >= 1000 ? freq.toFixed(0) : freq.toFixed(1)}</span>
+          `;
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            playFrequency(freq);
+            flashKey(midi, state.duration * 1000);
+          });
+          piano.appendChild(btn);
+        }
+      }
+    }
+
+    /* ============================================================
+       6. PÁGINA 1: NOTAS Y FRECUENCIAS
+       ============================================================ */
+    function renderPageNotas() {
+      const rootMidi = toMidi(state.rootPitchClass, state.octave);
+      const targetMidi = rootMidi + state.intervalN;
+      const fBase = midiToFreq(rootMidi);
+      const fTarget = midiToFreq(targetMidi);
+      const ratio = fTarget / fBase;
+      const intervalObj = INTERVALS[state.intervalN];
+
+      document.getElementById('intervalBaseName').textContent = midiToName(rootMidi);
+      document.getElementById('semitoneReadout').textContent = `n = ${state.intervalN} (${intervalObj.name})`;
+      document.getElementById('semitoneSlider').value = state.intervalN;
+
+      document.getElementById('statBaseFreq').textContent = `${midiToName(rootMidi)} · ${formatHz(fBase)}`;
+      document.getElementById('statTargetFreq').textContent = `${midiToName(targetMidi)} · ${formatHz(fTarget)}`;
+      document.getElementById('statRatio').textContent = `${ratio.toFixed(4)} (${intervalObj.ratioText})`;
+      document.getElementById('chartOctaveLabel').textContent = `Desde ${midiToName(rootMidi)}`;
+
+      renderMath(
+        document.getElementById('formulaExp'),
+        `f(${state.intervalN}) = ${fBase.toFixed(2)} \\cdot 2^{${state.intervalN}/12} = ${fTarget.toFixed(2)}\\text{ Hz}`
+      );
+      renderMath(
+        document.getElementById('formulaLog'),
+        `n = 12 \\log_2\\!\\left(\\frac{${fTarget.toFixed(2)}}{${fBase.toFixed(2)}}\\right) = ${state.intervalN}`
+      );
+
+      // Botones de intervalos
+      const container = document.getElementById('intervalButtons');
+      container.innerHTML = '';
+      [0, 3, 4, 5, 7, 9, 12].forEach(n => {
+        const it = INTERVALS[n];
+        const btn = document.createElement('button');
+        btn.className = 'chip' + (state.intervalN === n ? ' active' : '');
+        btn.textContent = `${it.name} (+${n})`;
+        btn.addEventListener('click', () => {
+          state.intervalN = n;
+          updateAll();
+        });
+        container.appendChild(btn);
+      });
+
+      // Gráfica SVG exponencial
+      renderFreqChart(rootMidi, state.intervalN);
+    }
+
+    function renderFreqChart(rootMidi, selectedN) {
+      const svg = document.getElementById('freqChart');
+      const W = 500, H = 260;
+      const padL = 54, padR = 20, padT = 20, padB = 36;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const fMin = midiToFreq(rootMidi);
+      const fMax = midiToFreq(rootMidi + 12);
+
+      const xOf = n => padL + (n / 12) * plotW;
+      const yOf = f => padT + plotH - ((f - fMin) / (fMax - fMin)) * plotH;
+
+      let pathD = '';
+      let dots = '';
+      let xLabels = '';
+
+      for (let n = 0; n <= 12; n++) {
+        const f = midiToFreq(rootMidi + n);
+        const x = xOf(n);
+        const y = yOf(f);
+        pathD += (n === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`);
+
+        const isBase = n === 0;
+        const isSel = n === selectedN;
+        const fill = isBase ? '#f59e0b' : (isSel ? '#10b981' : '#818cf8');
+        const r = (isBase || isSel) ? 6.5 : 3.8;
+
+        dots += `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#0b0f19" stroke-width="1.5" />`;
+        if (n % 2 === 0 || isSel) {
+          xLabels += `<text x="${x}" y="${H - 12}" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-family="JetBrains Mono">${n}</text>`;
+        }
+      }
+
+      const yTicks = [fMin, (fMin + fMax) / 2, fMax];
+      let gridLines = '';
+      yTicks.forEach(val => {
+        const y = yOf(val);
+        gridLines += `
+          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(148,163,184,0.16)" stroke-dasharray="4 4" />
+          <text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#94a3b8" font-size="10" font-family="JetBrains Mono">${val.toFixed(0)}</text>
+        `;
+      });
+
+      const selX = xOf(selectedN);
+      const selY = yOf(midiToFreq(rootMidi + selectedN));
+
+      svg.innerHTML = `
+        ${gridLines}
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="rgba(148,163,184,0.35)" />
+        <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="rgba(148,163,184,0.35)" />
+        <line x1="${selX}" y1="${selY}" x2="${selX}" y2="${H - padB}" stroke="rgba(16,185,129,0.5)" stroke-dasharray="3 3" />
+        <path d="${pathD}" fill="none" stroke="#6366f1" stroke-width="2.6" />
+        ${dots}
+        ${xLabels}
+        <text x="${W / 2 + 16}" y="${H - 1}" text-anchor="middle" fill="#64748b" font-size="10">Semitonos (n)</text>
+      `;
+    }
+
+    /* ============================================================
+       7. PÁGINA 2: ESCALAS
+       ============================================================ */
+    function renderPageEscalas() {
+      const rootMidi = toMidi(state.rootPitchClass, state.octave);
+      const scale = SCALES.find(s => s.id === state.scaleId);
+
+      // Botones de escalas
+      const btnWrap = document.getElementById('scaleButtons');
+      btnWrap.innerHTML = '';
+      SCALES.forEach(s => {
+        const btn = document.createElement('button');
+        btn.className = 'chip' + (s.id === state.scaleId ? ' active' : '');
+        btn.textContent = s.name;
+        btn.addEventListener('click', () => {
+          state.scaleId = s.id;
+          updateAll();
+        });
+        btnWrap.appendChild(btn);
+      });
+
+      document.getElementById('scaleTitleDisplay').textContent = `${scale.name} en ${NOTES[state.rootPitchClass]}`;
+
+      // Patrón de pasos
+      const stepWrap = document.getElementById('scaleStepPattern');
+      stepWrap.innerHTML = '';
+      scale.steps.forEach(st => {
+        const span = document.createElement('span');
+        span.className = 'step-badge' + (st === 'S' ? ' semi' : '');
+        span.textContent = st;
+        stepWrap.appendChild(span);
+      });
+
+      renderMath(
+        document.getElementById('scaleFormulaBox'),
+        `S = \\{${scale.offsets.join(', ')}\\} \\quad \\text{semitonos desde } \\text{${midiToName(rootMidi)}}`
+      );
+
+      // Tarjetas de notas
+      const cardsWrap = document.getElementById('scaleNoteCards');
+      cardsWrap.innerHTML = '';
+      scale.offsets.forEach((off, idx) => {
+        const midi = rootMidi + off;
+        const freq = midiToFreq(midi);
+        const card = document.createElement('div');
+        card.className = 'note-card' + (off === 0 || off === 12 ? ' is-tonic' : '');
+        card.dataset.scaleMidi = midi;
+        card.innerHTML = `
+          <div class="nc-deg">Grado ${idx + 1} (+${off})</div>
+          <div class="nc-name">${midiToName(midi)}</div>
+          <div class="nc-freq">${formatHz(freq)}</div>
+        `;
+        card.addEventListener('click', () => {
+          playFrequency(freq);
+          flashKey(midi, state.duration * 1000);
+        });
+        cardsWrap.appendChild(card);
+      });
+    }
+
+    function playScale(reverse = false) {
+      clearScheduled();
+      const rootMidi = toMidi(state.rootPitchClass, state.octave);
+      const scale = SCALES.find(s => s.id === state.scaleId);
+      const seq = reverse ? [...scale.offsets].reverse() : scale.offsets;
+      const stepMs = Math.max(220, state.duration * 680);
+
+      seq.forEach((off, idx) => {
+        const midi = rootMidi + off;
+        const id = setTimeout(() => {
+          playFrequency(midiToFreq(midi), state.duration);
+          flashKey(midi, stepMs * 0.9);
+          const card = document.querySelector(`[data-scale-midi="${midi}"]`);
+          if (card) {
+            card.classList.add('is-playing');
+            const cid = setTimeout(() => card.classList.remove('is-playing'), stepMs * 0.85);
+            state.timers.push(cid);
+          }
+        }, idx * stepMs);
+        state.timers.push(id);
+      });
+    }
+
+    /* ============================================================
+       8. PÁGINA 3: ACORDES Y Z12
+       ============================================================ */
+    function renderPageAcordes() {
+      const rootMidi = toMidi(state.rootPitchClass, state.octave);
+      const chord = CHORDS.find(c => c.id === state.chordId);
+
+      // Botones de acordes
+      const btnWrap = document.getElementById('chordButtons');
+      btnWrap.innerHTML = '';
+      CHORDS.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = 'chip' + (c.id === state.chordId ? ' active' : '');
+        btn.textContent = `${c.name} {${c.offsets.join(',')}}`;
+        btn.addEventListener('click', () => {
+          state.chordId = c.id;
+          updateAll();
+        });
+        btnWrap.appendChild(btn);
+      });
+
+      const modClasses = chord.offsets.map(d => (state.rootPitchClass + d) % 12);
+      renderMath(
+        document.getElementById('chordFormulaBox'),
+        `(${state.rootPitchClass} + \\{${chord.offsets.join(', ')}\\}) \\bmod 12 = \\{${modClasses.join(', ')}\\}`
+      );
+
+      // Tarjetas de notas del acorde
+      const cardsWrap = document.getElementById('chordNoteCards');
+      cardsWrap.innerHTML = '';
+      chord.offsets.forEach((off) => {
+        const midi = rootMidi + off;
+        const pc = (state.rootPitchClass + off) % 12;
+        const freq = midiToFreq(midi);
+        const card = document.createElement('div');
+        card.className = 'note-card' + (off === 0 ? ' is-tonic' : '');
+        card.innerHTML = `
+          <div class="nc-deg">Clase ${pc} (+${off})</div>
+          <div class="nc-name">${midiToName(midi)}</div>
+          <div class="nc-freq">${formatHz(freq)}</div>
+        `;
+        card.addEventListener('click', () => {
+          playFrequency(freq);
+          flashKey(midi, state.duration * 1000);
+        });
+        cardsWrap.appendChild(card);
+      });
+
+      renderZ12Circle();
+    }
+
+    function renderZ12Circle() {
+      const svg = document.getElementById('z12Circle');
+      const cx = 170, cy = 170, R = 128;
+      const chord = CHORDS.find(c => c.id === state.chordId);
+      const chordClasses = new Set(chord.offsets.map(d => (state.rootPitchClass + d) % 12));
+
+      // Posición de cada clase k en el círculo de Z12 (0 arriba, sentido horario)
+      const posOf = k => {
+        const angle = (k * 30 - 90) * (Math.PI / 180);
+        return { x: cx + R * Math.cos(angle), y: cy + R * Math.sin(angle) };
+      };
+
+      // Polígono del acorde
+      const polyPts = chord.offsets.map(d => {
+        const p = posOf((state.rootPitchClass + d) % 12);
+        return `${p.x},${p.y}`;
+      }).join(' ');
+
+      // Flechas del ciclo de quintas hasta el paso actual
+      let fifthsLines = '';
+      if (state.fifthsStep >= 0) {
+        let cur = state.rootPitchClass;
+        for (let s = 0; s < state.fifthsStep; s++) {
+          const next = (cur + 7) % 12;
+          const p1 = posOf(cur);
+          const p2 = posOf(next);
+          fifthsLines += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#38bdf8" stroke-width="2" opacity="0.75" />`;
+          cur = next;
+        }
+      }
+
+      const activeFifthPc = state.fifthsStep >= 0 ? (state.rootPitchClass + state.fifthsStep * 7) % 12 : -1;
+
+      let nodes = '';
+      for (let k = 0; k < 12; k++) {
+        const p = posOf(k);
+        const isRoot = k === state.rootPitchClass;
+        const isInChord = chordClasses.has(k);
+        const isFifthActive = k === activeFifthPc;
+
+        let fill = '#151d2e';
+        let stroke = 'rgba(148,163,184,0.35)';
+        let textFill = '#cbd5e1';
+
+        if (isInChord) {
+          fill = 'rgba(16, 185, 129, 0.28)';
+          stroke = '#10b981';
+          textFill = '#ecfdf5';
+        }
+        if (isRoot) {
+          fill = '#f59e0b';
+          stroke = '#fde68a';
+          textFill = '#0b0f19';
+        }
+        if (isFifthActive) {
+          fill = '#38bdf8';
+          stroke = '#bae6fd';
+          textFill = '#0b0f19';
+        }
+
+        nodes += `
+          <g class="z12-node" data-pc="${k}" style="cursor: pointer;">
+            <circle cx="${p.x}" cy="${p.y}" r="22" fill="${fill}" stroke="${stroke}" stroke-width="2" />
+            <text x="${p.x}" y="${p.y - 2}" text-anchor="middle" fill="${textFill}" font-size="11.5" font-weight="700" font-family="Plus Jakarta Sans">${NOTES[k]}</text>
+            <text x="${p.x}" y="${p.y + 11}" text-anchor="middle" fill="${textFill}" font-size="9.5" opacity="0.85" font-family="JetBrains Mono">${k}</text>
+          </g>
+        `;
+      }
+
+      svg.innerHTML = `
+        <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="1.5" />
+        <polygon points="${polyPts}" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="2" />
+        ${fifthsLines}
+        ${nodes}
+        <text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700" font-family="JetBrains Mono">ℤ₁₂</text>
+        <text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="#64748b" font-size="10.5" font-family="JetBrains Mono">+7 mod 12</text>
+      `;
+
+      svg.querySelectorAll('.z12-node').forEach(g => {
+        g.addEventListener('click', () => {
+          const pc = Number(g.dataset.pc);
+          const midi = toMidi(pc, state.octave);
+          playFrequency(midiToFreq(midi));
+          flashKey(midi, state.duration * 1000);
+        });
+      });
+    }
+
+    function runCycleOfFifths() {
+      clearScheduled();
+      const stepMs = Math.max(360, state.duration * 720);
+      const eqEl = document.getElementById('fifthsEquation');
+
+      for (let step = 0; step <= 12; step++) {
+        const id = setTimeout(() => {
+          const prevPc = (state.rootPitchClass + (step - 1) * 7) % 12;
+          const curPc = (state.rootPitchClass + step * 7) % 12;
+          state.fifthsStep = step;
+          renderZ12Circle();
+
+          const midi = toMidi(curPc, state.octave);
+          playFrequency(midiToFreq(midi), Math.min(state.duration, 0.7));
+          flashKey(midi, stepMs * 0.85);
+
+          if (step === 0) {
+            eqEl.textContent = `Inicio: ${NOTES[curPc]} (clase ${curPc} en ℤ₁₂)`;
+          } else {
+            eqEl.textContent = `Paso ${step}/12: (${prevPc} + 7) mod 12 = ${curPc} → ${NOTES[curPc]}`;
+          }
+        }, step * stepMs);
+        state.timers.push(id);
+      }
+    }
+
+    /* ============================================================
+       9. CONTROLES GLOBALES Y NAVEGACIÓN
+       ============================================================ */
+    function renderGlobalControls() {
+      // 12 notas globales
+      const noteSel = document.getElementById('globalNoteSelector');
+      noteSel.innerHTML = '';
+      NOTES.forEach((name, pc) => {
+        const btn = document.createElement('button');
+        btn.className = 'note-pill' + (IS_SHARP[pc] ? ' sharp' : '') + (pc === state.rootPitchClass ? ' selected' : '');
+        btn.textContent = name;
+        btn.addEventListener('click', () => {
+          state.rootPitchClass = pc;
+          state.fifthsStep = -1;
+          updateAll();
+          const midi = toMidi(pc, state.octave);
+          playFrequency(midiToFreq(midi), Math.min(state.duration, 0.5));
+          flashKey(midi, 350);
+        });
+        noteSel.appendChild(btn);
+      });
+
+      const rootMidi = toMidi(state.rootPitchClass, state.octave);
+      document.getElementById('globalRefReadout').textContent = `${midiToName(rootMidi)} · ${formatHz(midiToFreq(rootMidi))}`;
+
+      // Octavas 1..7
+      const octWrap = document.getElementById('octavePills');
+      octWrap.innerHTML = '';
+      for (let o = 1; o <= 7; o++) {
+        const btn = document.createElement('button');
+        btn.className = 'mini-pill' + (o === state.octave ? ' active' : '');
+        btn.textContent = o;
+        btn.addEventListener('click', () => {
+          state.octave = o;
+          updateAll();
+        });
+        octWrap.appendChild(btn);
+      }
+      document.getElementById('octaveBadge').textContent = `Oct. ${state.octave}`;
+      document.getElementById('durationBadge').textContent = `${state.duration.toFixed(2)} s`;
+    }
+
+    function updateAll() {
+      renderGlobalControls();
+      renderPageNotas();
+      renderPageEscalas();
+      renderPageAcordes();
+      renderKeyboard();
+    }
+
+    function bindEvents() {
+      // Navegación entre páginas
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          clearScheduled();
+          state.page = tab.dataset.page;
+          document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          document.querySelectorAll('.page-view').forEach(v => v.classList.remove('active'));
+          document.getElementById(state.page).classList.add('active');
+          renderKeyboard();
+        });
+      });
+
+      // Instrumento
+      document.getElementById('instrumentSelect').addEventListener('change', (e) => {
+        state.instrument = e.target.value;
+      });
+
+      // Duración
+      document.querySelectorAll('#durationPills .mini-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.duration = parseFloat(btn.dataset.dur);
+          document.querySelectorAll('#durationPills .mini-pill').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('durationBadge').textContent = `${state.duration.toFixed(2)} s`;
+        });
+      });
+
+      // Página 1: Slider y botones de audio
+      document.getElementById('semitoneSlider').addEventListener('input', (e) => {
+        state.intervalN = parseInt(e.target.value, 10);
+        updateAll();
+      });
+
+      document.getElementById('btnPlayIntervalSeq').addEventListener('click', () => {
+        clearScheduled();
+        const rootMidi = toMidi(state.rootPitchClass, state.octave);
+        const targetMidi = rootMidi + state.intervalN;
+        const delayMs = Math.max(260, state.duration * 750);
+
+        playFrequency(midiToFreq(rootMidi), state.duration);
+        flashKey(rootMidi, delayMs * 0.9);
+
+        const id = setTimeout(() => {
+          playFrequency(midiToFreq(targetMidi), state.duration);
+          flashKey(targetMidi, state.duration * 1000);
+        }, delayMs);
+        state.timers.push(id);
+      });
+
+      document.getElementById('btnPlayIntervalHarm').addEventListener('click', () => {
+        clearScheduled();
+        const rootMidi = toMidi(state.rootPitchClass, state.octave);
+        const targetMidi = rootMidi + state.intervalN;
+        playFrequency(midiToFreq(rootMidi), state.duration);
+        playFrequency(midiToFreq(targetMidi), state.duration);
+        flashKey(rootMidi, state.duration * 1000);
+        flashKey(targetMidi, state.duration * 1000);
+      });
+
+      // Página 2: Escalas
+      document.getElementById('btnPlayScaleAsc').addEventListener('click', () => playScale(false));
+      document.getElementById('btnPlayScaleDesc').addEventListener('click', () => playScale(true));
+      document.getElementById('btnStopScale').addEventListener('click', clearScheduled);
+
+      // Página 3: Acordes y ciclo de quintas
+      document.getElementById('btnPlayChordHarm').addEventListener('click', () => {
+        clearScheduled();
+        const rootMidi = toMidi(state.rootPitchClass, state.octave);
+        const chord = CHORDS.find(c => c.id === state.chordId);
+        chord.offsets.forEach(off => {
+          const midi = rootMidi + off;
+          playFrequency(midiToFreq(midi), state.duration);
+          flashKey(midi, state.duration * 1000);
+        });
+      });
+
+      document.getElementById('btnPlayChordArp').addEventListener('click', () => {
+        clearScheduled();
+        const rootMidi = toMidi(state.rootPitchClass, state.octave);
+        const chord = CHORDS.find(c => c.id === state.chordId);
+        const stepMs = Math.max(180, state.duration * 420);
+        chord.offsets.forEach((off, idx) => {
+          const midi = rootMidi + off;
+          const id = setTimeout(() => {
+            playFrequency(midiToFreq(midi), state.duration);
+            flashKey(midi, state.duration * 900);
+          }, idx * stepMs);
+          state.timers.push(id);
+        });
+      });
+
+      document.getElementById('btnRunFifths').addEventListener('click', runCycleOfFifths);
+      document.getElementById('btnStopFifths').addEventListener('click', () => {
+        clearScheduled();
+        state.fifthsStep = -1;
+        renderZ12Circle();
+      });
+    }
+
+    /* ============================================================
+       10. INICIALIZACIÓN
+       ============================================================ */
+    window.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      updateAll();
+      renderInlineMathAll();
+    });
+
+    window.addEventListener('load', () => {
+      renderInlineMathAll();
+      renderPageNotas();
+      renderPageEscalas();
+      renderPageAcordes();
+    });
+  </script>
+</body>
+</html>
